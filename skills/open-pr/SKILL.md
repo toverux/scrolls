@@ -3,7 +3,7 @@ name: open-pr
 description: Open a pull request from the current branch, its body drafted from the commits and the repo's records in one of the template shapes, humanized, revised with the user, then pushed and opened.
 argument-hint: '[shape or facts, free text] [--disclose-gate]'
 disable-model-invocation: true
-version: 1.3.0
+version: 1.4.0
 # Lints the PR's title and body file before `gh pr create`, `gh pr edit` or the REST fallback runs, and refuses the command on an error-level hit; see check-pr-body.ts, which allows any other `gh` command silently.
 # The paths go through `$HOME`: `${CLAUDE_SKILL_DIR}` is empty in a hook command, and `${CLAUDE_PROJECT_DIR}` is the repo the PR comes from.
 hooks:
@@ -47,6 +47,8 @@ One template from `templates/`, each stating what it fits:
 - [`measured-series.md`](templates/measured-series.md): several commits toward one measured outcome, the headline table first.
 
 A branch with measurements adds the section of [`benchmark.md`](templates/benchmark.md) where its shape says. Under `--disclose-gate`, the section of [`gate-findings.md`](templates/gate-findings.md) closes the body, whatever the shape.
+
+Where the repo asks for an issue before a PR and none exists for the branch, the run drafts that issue too, in the shape of [`issue.md`](templates/issue.md), at `<dir>/<repo>-issue-<branch>.md`; it goes through every step beside the PR body, and the critique takes the brief without the commits, the diff stat and the Against the commits lens. The issue then holds the motivation: the PR body opens on a bold line pointing to it, and leaves the case to it.
 
 The user's argument names it when they have a preference. Otherwise propose one in a line, the template and what in the branch fits it, and wait for their approval before drafting. A branch that fits none takes the closest template, and step 9 adds the missing one.
 
@@ -101,11 +103,13 @@ Then send the same agent the re-read message of the brief, with the open finding
 
 **Done when** a round reached consensus or four rounds ran, every finding applied or listed for the hand-off.
 
-## 6. Humanize, final pass
+## 6. Humanize and shorten
 
 Run `humanizer` on the file in file mode, one pass over the whole text, so the critique's rewrites read like the rest.
 
-**Done when** the pass ran.
+Then shorten the whole text: cut each sentence the reader can skip without losing a decision or a number, say each thing once, and merge what a list splits for no reason. The repo's required sections and the evals it asks for stay whole.
+
+**Done when** the pass ran and the shortened text is on disk.
 
 ## 7. Hand off and loop on the edits
 
@@ -128,6 +132,7 @@ vale --config ~/.claude/skills/humanizer/.vale.ini --ext=.md < <file>
 - Where the user has no fork of the target yet, create one with `gh repo fork <target> --clone=false` (`--remote` is refused beside a repo argument) and add it as a remote.
 - Where the PR holds one commit, or the repo squash-merges, the commit title matches the PR's final title, user edits included: reword the unpushed commit before the push.
 - `git push -u <remote> <branch>`; a local branch pushed under another name goes as `git push <remote> HEAD:refs/heads/<name>`, without `-u`, which would point the local branch's upstream at the fork.
+- An issue drafted beside the PR is filed first, `gh issue create --repo <target> --title "<line 1>" --body-file <issue body file>`, and its number replaces the placeholder in the PR body before the PR's body file is written.
 - Write the body to its own file, `<dir>/<repo>-pr-<branch>-body.md`, from line 3 of the draft on (`tail -n +3 <file> > <body file>`), and write the title out in the command as it stands on line 1, in double quotes with a backslash before each backtick, `$` or `"` in it, so the shell runs nothing from it. The hook this skill registers lints both before the command runs and refuses it on an error-level hit; a `$(…)` title or a `<(…)` body gives it nothing to read.
 - `gh pr create --repo <target> --base <base> --head <owner>:<branch> --title "<line 1>" --body-file <body file>`, ready for review rather than a draft, so the review bots run; the open PR of step 1 takes `gh pr edit <number> --repo <target> --title "<line 1>" --body-file <body file>` instead, which the hook lints the same way. Where it fails on a spent GraphQL rate limit, open it through REST: `gh api repos/<owner>/<repo>/pulls -f title="<line 1>" -f head=<owner>:<branch> -f base=<base> -F body=@<body file>`.
 - The body carries the whole case; a comment goes on the PR only when the user asks for one.
