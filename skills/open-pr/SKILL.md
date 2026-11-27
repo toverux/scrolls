@@ -3,7 +3,7 @@ name: open-pr
 description: Open a pull request from the current branch, its body drafted from the commits and the repo's records in one of the template shapes, humanized, revised with the user, then pushed and opened.
 argument-hint: '[shape or facts, free text] [--disclose-gate]'
 disable-model-invocation: true
-version: 1.4.0
+version: 1.5.0
 # Lints the PR's title and body file before `gh pr create`, `gh pr edit` or the REST fallback runs, and refuses the command on an error-level hit; see check-pr-body.ts, which allows any other `gh` command silently.
 # The paths go through `$HOME`: `${CLAUDE_SKILL_DIR}` is empty in a hook command, and `${CLAUDE_PROJECT_DIR}` is the repo the PR comes from.
 hooks:
@@ -17,7 +17,7 @@ hooks:
 
 # Open a PR
 
-A run turns the current branch into a pull request a maintainer can skim: a draft built from the commits and the repo's own records, in the humanizer voice, a humanizer pass, a critique by a fresh agent and a second pass, the user's edits with a lint after each, then the push and `gh pr create`, which a hook refuses while the text carries an error-level lint hit.
+A run turns the current branch into a pull request a maintainer can skim: a draft built from the commits and the repo's own records, in Simplified Technical English, a humanizer pass, a critique by a fresh agent and a second pass, the user's edits with a lint after each, then the push and `gh pr create`, which a hook refuses while the text carries an error-level lint hit.
 
 The arguments, when given, name the shape or carry facts: which commits the PR covers, the base, what the body must say or leave out. `--disclose-gate` ends the body with every finding of the branch's `/review-gate` run, in the section of [`gate-findings.md`](templates/gate-findings.md).
 
@@ -56,7 +56,7 @@ The user's argument names it when they have a preference. Otherwise propose one 
 
 ## 3. Draft
 
-Read the humanizer voice file, `~/.claude/skills/humanizer/voice.md`, first: the register (contractions, first person, the one hedge, the one aside) comes from it, a project voice rule from step 1 winning over it, and the rules below are about content.
+Write in ASD-STE100 Simplified Technical English, in the project's ubiquitous language, and give the maintainer a little context before each change. Read the humanizer voice file, `~/.claude/skills/humanizer/voice.md`, first for the rest: first person for what the user chose, and Claude's own patterns to remove. A project voice rule from step 1 wins over both, and the rules below are about content.
 
 Write `<dir>/<repo>-pr-<branch>.md`, `<dir>` being the project's scratch folder where the project agent file names one (gitignored, so a reboot can't take the draft), `/tmp` otherwise: line 1 the title, line 2 blank, the body after, in the template's skeleton. A repo convention from step 1 overrides the skeleton where the two differ: its title form, its required sections, its checklist.
 
@@ -85,7 +85,7 @@ Rules for the body, whatever the shape:
 
 ## 4. Humanize, first pass
 
-Run `humanizer` on the file in file mode, one pass over the whole text.
+Run `humanizer` on the file in file mode, one pass over the whole text, keeping the Simplified Technical English of step 3.
 
 **Done when** the pass ran.
 
@@ -105,7 +105,7 @@ Then send the same agent the re-read message of the brief, with the open finding
 
 ## 6. Humanize and shorten
 
-Run `humanizer` on the file in file mode, one pass over the whole text, so the critique's rewrites read like the rest.
+Run `humanizer` on the file in file mode, one pass over the whole text, keeping the Simplified Technical English of step 3, so the critique's rewrites read like the rest.
 
 Then shorten the whole text: cut each sentence the reader can skip without losing a decision or a number, say each thing once, and merge what a list splits for no reason. The repo's required sections and the evals it asks for stay whole.
 
