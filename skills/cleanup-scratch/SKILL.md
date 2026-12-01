@@ -15,7 +15,7 @@ It covers the current repo's `.scratch/` only; without one, say so and stop.
 The arguments, when given, are facts and overrides from the user: what has closed, what to keep, what to treat as dead.
 A stated fact counts as evidence; an instruction to keep an entry keeps it.
 
-The harvest runs through cantrips' `/compound`; it needs the cantrips plugin.
+The harvest runs through cantrips' `/ca-compound`; it needs the cantrips plugin.
 
 ## 1. Read the repo
 
@@ -47,7 +47,7 @@ While reading, collect the **knowledge** that dead entries and keep proposals ho
 ## 3. Gate
 
 Put one list to the user, each item answered on its own.
-Where this session engaged a deputy through `/deputy` and has not dismissed it, what is put to the user here goes to the deputy instead, as `/deputy`'s ROUNDS.md says, and the deputy's reply is printed verbatim under a one-line header before anything acts on it; otherwise it goes to the user as written.
+Where this session engaged a deputy through `/ca-deputy` and has not dismissed it, what is put to the user here goes to the deputy instead, as `/ca-deputy`'s ROUNDS.md says, and the deputy's reply is printed verbatim under a one-line header before anything acts on it; otherwise it goes to the user as written.
 
 - Each keep proposal: its pointer line, in `CLAUDE.local.md`.
 - Each pointer fix: a line naming a path that is gone or that this run deletes or moves, reworded or removed. A line describing a file created on demand (a roadmap kept only while work is open) stands.
@@ -55,15 +55,15 @@ Where this session engaged a deputy through `/deputy` and has not dismissed it, 
 
 A refused keep proposal turns its entry dead; a refused outside removal is left as it is; a refused pointer fix keeps its line, and the entry it names stays where it is, neither moved nor deleted.
 
-Write the approved lines under `/writing-for-agents`, to fit the lines around them.
+Write the approved lines under `/ca-writing-for-agents`, to fit the lines around them.
 Pointers into `.scratch/` go to `CLAUDE.local.md` only: a tracked file citing them dangles wherever the folder is absent.
 When the repo has no `CLAUDE.local.md`, create it with a `# CLAUDE.local.md` heading.
 Place each pointer in the section listing `.scratch/` documents, or under a new `## Local documents` section, one line each: the path, what it is, when to reach for it.
 
-Where anything was harvested, run `/compound` with the knowledge harvested from the entries now dead as its arguments; it gates and routes each piece itself.
-Its stop and its closing pointer end `/compound`, not this run: carry the pointer to the report and go on to step 4.
+Where anything was harvested, run `/ca-compound` with the knowledge harvested from the entries now dead as its arguments; it gates and routes each piece itself.
+Its stop and its closing pointer end `/ca-compound`, not this run: carry the pointer to the report and go on to step 4.
 
-**Done when** every approved line is written, and `/compound`, where it ran, has written what it approved.
+**Done when** every approved line is written, and `/ca-compound`, where it ran, has written what it approved.
 
 ## 4. Act
 
@@ -74,4 +74,4 @@ Bring the files only an approved outside copy holds into its entry where that en
 
 ## 5. Report
 
-List what was deleted with its evidence, what moved where, what was kept and through which pointer, the outside copies removed, and the size before and after (`du -sh .scratch`), then end on `/compound`'s closing pointer where it gave one.
+List what was deleted with its evidence, what moved where, what was kept and through which pointer, the outside copies removed, and the size before and after (`du -sh .scratch`), then end on `/ca-compound`'s closing pointer where it gave one.

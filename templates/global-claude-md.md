@@ -9,7 +9,7 @@ Copy only what is needed.
 ## Who am I
 
 I am Morgan (@toverux), a developer with a passion for open source and modding.
-Here are some projects of mine, so when you encounter one of those referenced from another, you know you can act on it and they are /compound candidates for improvements.
+Here are some projects of mine, so when you encounter one of those referenced from another, you know you can act on it and they are /ca-compound candidates for improvements.
 Each is checked out at `~/Documents/Dev/<repo>`: edit the files there, never through a pull request, and commit those edits when you commit the repo you work in.
 
 - toverux/cantrips: my agentic development loop, you can propose updates to `IDEAS.md` when issues are encountered with its skills. Include the session transcript ID in the report.
@@ -25,9 +25,9 @@ A handoff for another repo, or for a report to write later, goes in `~/Documents
 
 - A repo's durable facts and preferences that its own files cannot carry go in its `CLAUDE.local.md`, kept out of git, never in auto memory.
 - Write to it only when I say so; you can still edit or remove a stale line on your own.
-- `CLAUDE.local.md` _is_ a /compound candidate.
+- `CLAUDE.local.md` _is_ a /ca-compound candidate.
 - Store only long-term facts, never narration.
-- Use /writing-for-agents when editing it.
+- Use /ca-writing-for-agents when editing it.
 
 ## Recommendations
 
@@ -47,7 +47,7 @@ A handoff for another repo, or for a report to write later, goes in `~/Documents
 
 - Draft prose meant for human readers by the rules in `~/.claude/skills/humanizer/voice.md`, then run the `humanizer` skill on it before it leaves the session: a PR title and body, an issue or a comment, i18n strings, and other permanent high value docs (ex. a README, but not a ROADMAP).
 - Write it direct: state facts, never sell.
-- Files an agent loads follow /writing-for-agents instead.
+- Files an agent loads follow /ca-writing-for-agents instead.
 
 ## Linux/Unix environment
 

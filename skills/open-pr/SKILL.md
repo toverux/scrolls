@@ -19,7 +19,7 @@ hooks:
 
 A run turns the current branch into a pull request a maintainer can skim: a draft built from the commits and the repo's own records, in Simplified Technical English, a humanizer pass, a critique by a fresh agent and a second pass, the user's edits with a lint after each, then the push and `gh pr create`, which a hook refuses while the text carries an error-level lint hit.
 
-The arguments, when given, name the shape or carry facts: which commits the PR covers, the base, what the body must say or leave out. `--disclose-gate` ends the body with every finding of the branch's `/review-gate` run, in the section of [`gate-findings.md`](templates/gate-findings.md).
+The arguments, when given, name the shape or carry facts: which commits the PR covers, the base, what the body must say or leave out. `--disclose-gate` ends the body with every finding of the branch's `/ca-review` run, in the section of [`gate-findings.md`](templates/gate-findings.md).
 
 This skill is under construction: step 9 refines it after every PR it opens, from what the run taught.
 
@@ -93,7 +93,7 @@ Run `humanizer` on the file in file mode, one pass over the whole text, keeping 
 
 First put the draft's framing to the user in one line, the story the body tells, and wait: a reframe after the critique spends its rounds on a dead draft.
 
-The reviewer takes the brief of [`critique.md`](critique.md). Where this session ran `/review-gate` on the branch and its `cantrips:arbiter` agent is still in context, spawned here and addressable by its id, send the brief to that agent: it already holds the diff's reading. Otherwise spawn a fresh agent, in the background, with the brief as its whole prompt and nothing of this session; an arbiter reachable only through a transcript or a checkpoint counts as absent. Wait for the report.
+The reviewer takes the brief of [`critique.md`](critique.md). Where this session ran `/ca-review` on the branch and its `cantrips:arbiter` agent is still in context, spawned here and addressable by its id, send the brief to that agent: it already holds the diff's reading. Otherwise spawn a fresh agent, in the background, with the brief as its whole prompt and nothing of this session; an arbiter reachable only through a transcript or a checkpoint counts as absent. Wait for the report.
 
 Apply each finding that holds against the sources. Where one asks for context, add what the records hold. An addition or a rewrite is a new claim: trace it to a record before writing it, as step 3 asks. A finding that asks for what the sources lack stays open, and goes in the hand-off note of step 7. A finding the sources refute, or that overstates what it quotes, is ignored, with the fact that refutes it.
 

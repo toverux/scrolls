@@ -1,10 +1,10 @@
 # Review findings section
 
-Added last to any shape under `--disclose-gate`, on a branch that went through `/review-gate`: every finding the gate recorded, with its verdict, ruling and outcome.
+Added last to any shape under `--disclose-gate`, on a branch that went through `/ca-review`: every finding the gate recorded, with its verdict, ruling and outcome.
 
 ## Source
 
-The gate's state file, which the findings script keeps under `$TMPDIR/cantrips-<uid>/review-gate/`, one JSON per run: its `findings` list holds each numbered finding's location, summary, verdict, ruling and outcome, and its `refuted` list the refuted ones, which carry no ID. Where a reboot cleared it, rebuild it from the session transcript: each `findings.ts` call's input JSON and printed block hold the same data. Take the run on the PR's final branch only.
+The gate's state file, which the findings script keeps under `~/.local/state/cantrips/ca-review/` (`$XDG_STATE_HOME` where set), one JSON per run: its `findings` list holds each numbered finding's location, summary, verdict, ruling and outcome, and its `refuted` list the refuted ones, which carry no ID. Where it is gone, rebuild it from the session transcript: each `findings.ts` call's input JSON and printed block hold the same data. Take the run on the PR's final branch only.
 
 ## Skeleton
 

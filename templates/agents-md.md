@@ -36,7 +36,7 @@ Ex:
 - `src`: Source code.
 - `tests`: Unit tests.
 - `docs/specs`: Feature specs (committed Markdown, one `<feature>.md` per feature; big features get a `<feature>/` directory of tickets alongside).
-- `docs/solutions`: Problem-shaped learnings captured by the `/compound` skill (root cause, gotcha, "what didn't work"); search it before diagnosing or re-deciding.
+- `docs/solutions`: Problem-shaped learnings captured by the `/ca-compound` skill (root cause, gotcha, "what didn't work"); search it before diagnosing or re-deciding.
 
 ## Commands
 
@@ -54,7 +54,7 @@ Always run the appropriate check/test commands after changes, at the end of the 
 ## Glossary
 
 Domain terms as this project uses them ("we call this X, not Y"), one line per term.
-The `/compound` skill proposes additions here; when the section outgrows AGENTS.md, graduate it to a `CONCEPTS.md` file and leave a pointer.
+The `/ca-compound` skill proposes additions here; when the section outgrows AGENTS.md, graduate it to a `CONCEPTS.md` file and leave a pointer.
 
 ## Guidelines
 
