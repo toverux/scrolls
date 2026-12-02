@@ -3,7 +3,7 @@ name: update-deps
 description: Sweep a bun project's outdated dependencies and toolchain in verified batches, reading each release's notes before upgrading and adopting what they introduce.
 argument-hint: '[package…]'
 disable-model-invocation: true
-version: 1.4.0
+version: 1.5.0
 ---
 
 # Update Dependencies
@@ -180,6 +180,23 @@ Then report, in the session:
 - unreviewed units, still waiting on your call.
 
 **Done when** the ledger reflects every skip and declined docs-pass adoption of this sweep, and the report has been given.
+
+## Phase 5 — Landing
+
+The commit-per-batch series serves the sweep, so a failure has a culprit; the default branch gets the fewest commits its readers and its release tooling need.
+
+1. **Group** the series by what reads it downstream.
+   A commit whose type a release tool or changelog acts on, such as an adoption's `fix` or `feat`, keeps a commit of its own; the rest fold into one `chore(deps)` commit, ordered before the commits that build on it.
+2. **Write each body** as the full breakdown of what it holds: every package and tool with its version span, each adoption and what it changed, each rule decision, and the ledger's new entries.
+3. **Propose** the groups with their messages, and stop for the user's go, regrouping, or keeping the series as it is.
+4. **Squash** from the series' final tree.
+   Each new commit passes the ladder on its own tree, so a generated file the repo commits, such as a bundle, is rebuilt from that commit's sources.
+   The last commit's tree is the series' final tree; diff them to prove it.
+5. **Land** a branch Phase 0 created: fast-forward the default branch to it, then delete it.
+   Fetch first: when the default branch has moved since, locally or on its remote, as a release bot's merge moves it, rebase the squashed commits onto its newest commit and run the ladder on each again.
+   A sweep that stayed on another branch ends at the squash, and pushing stays the user's call either way.
+
+**Done when** the default branch holds the squashed commits, each green, and the sweep branch is gone, or the user kept the series.
 
 ## Resuming
 
