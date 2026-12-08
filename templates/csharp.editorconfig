@@ -1,4 +1,4 @@
-# Version: 1.2.1
+# Version: 1.3.0
 # C# style. Compatible with various formatters, but made in particular for `jb cleanupcode`
 # (ReSharper CLI, same engine as Rider), run with the profile in `csharp.sln.DotSettings` for
 # enabling more smart diagnostics and auto-fixes for mechanical changes.
@@ -8,6 +8,8 @@
 # .NETCoreApp (ex. net48), `<AnalysisLevel>latest</AnalysisLevel>`: the SDK sets AnalysisLevel
 # only for .NETCoreApp, and without it the build ignores the :warning severity of most IDE rules.
 # Usage: $ dotnet jb cleanupcode csharp.slnx --profile="AutoCleanup" --settings="csharp.sln.DotSettings"
+# Roslyn's `**/` needs at least one folder, where jb's takes none: write a per-folder section
+# `[Dir/**X.cs]`, no slash after `**`, or the build skips the files at `Dir/`'s root.
 
 [*.cs]
 
