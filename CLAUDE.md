@@ -19,7 +19,7 @@ That copy-not-import model drives every other rule below — an artifact must st
 ## Repository structure
 
 - `rules/`: Agents rules, notably code styles.
-- `skills/`: agent skills, one `<name>/SKILL.md` per skill plus its reference files, copied to `~/.claude/skills/`.
+- `skills/`: agent skills, one `<name>/SKILL.md` per skill plus its reference files, copied to `~/.claude/skills/`. Name a skill `tx-<name>`, folder and frontmatter alike; a fork keeps its upstream name (`humanizer`).
 - `templates/`: starter files copied and filled in per project (`agents-md.md`, `.editorconfig`, etc.).
 - `hooks/`: agent hooks, one folder per hook with its scripts and an example `settings.json`.
 

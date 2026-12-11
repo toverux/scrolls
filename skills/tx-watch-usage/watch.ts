@@ -4,7 +4,7 @@
 // oxlint-disable no-await-in-loop -- polls one after another, by design.
 
 // Watches the Claude subscription's weekly usage until one bucket reaches a target, for the
-// watch-usage skill. Each run prints one event line and exits, so an agent running it in the
+// tx-watch-usage skill. Each run prints one event line and exits, so an agent running it in the
 // background wakes only on events:
 //
 //   START     first run: no state file yet. Saves the baseline and exits after one poll.

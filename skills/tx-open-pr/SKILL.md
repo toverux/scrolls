@@ -1,9 +1,9 @@
 ---
-name: open-pr
+name: tx-open-pr
 description: Open a pull request from the current branch, its body drafted from the commits and the repo's records in one of the template shapes, humanized, revised with the user, then pushed and opened.
 argument-hint: '[shape or facts, free text] [--disclose-gate]'
 disable-model-invocation: true
-version: 1.5.0
+version: 2.0.0
 # Lints the PR's title and body file before `gh pr create`, `gh pr edit` or the REST fallback runs, and refuses the command on an error-level hit; see check-pr-body.ts, which allows any other `gh` command silently.
 # The paths go through `$HOME`: `${CLAUDE_SKILL_DIR}` is empty in a hook command, and `${CLAUDE_PROJECT_DIR}` is the repo the PR comes from.
 hooks:
@@ -12,7 +12,7 @@ hooks:
       hooks:
         - type: command
           if: 'Bash(gh *)'
-          command: 'bun "$HOME/.claude/skills/open-pr/check-pr-body.ts" --config "$HOME/.claude/skills/humanizer/.vale.ini"'
+          command: 'bun "$HOME/.claude/skills/tx-open-pr/check-pr-body.ts" --config "$HOME/.claude/skills/humanizer/.vale.ini"'
 ---
 
 # Open a PR
@@ -144,6 +144,6 @@ vale --config ~/.claude/skills/humanizer/.vale.ini --ext=.md < <file>
 
 ## 9. Refine this skill
 
-Put to the user what the run taught: a step they had to ask for, a check that caught something, a rule they gave on the text, a shape no template fit. Write the approved changes in the source, `~/Documents/Dev/scrolls/skills/open-pr/` (`SKILL.md`, the template used, or a new template), bump `version`, copy the folder over `~/.claude/skills/open-pr/`, and commit in scrolls.
+Put to the user what the run taught: a step they had to ask for, a check that caught something, a rule they gave on the text, a shape no template fit. Write the approved changes in the source, `~/Documents/Dev/scrolls/skills/tx-open-pr/` (`SKILL.md`, the template used, or a new template), bump `version`, copy the folder over `~/.claude/skills/tx-open-pr/`, and commit in scrolls.
 
 **Done when** the approved changes are committed in scrolls and the installed copy matches it.

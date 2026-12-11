@@ -1,9 +1,9 @@
 ---
-name: watch-usage
+name: tx-watch-usage
 description: Keep working until a weekly Claude usage bucket reaches a target, then wrap up and stop.
 argument-hint: '<bucket and target, free text, e.g. "consume weekly up to 90%">'
 disable-model-invocation: true
-version: 1.0.0
+version: 2.0.0
 ---
 
 # Watch usage

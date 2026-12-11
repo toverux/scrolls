@@ -1,9 +1,9 @@
 ---
-name: cleanup-scratch
+name: tx-cleanup-scratch
 description: Triage the current repo's .scratch/ once its work has landed, delete what is dead on evidence, and keep only what an agent file points to, every keep gated and the learnings handed to /compound.
 argument-hint: '[facts or overrides, free text]'
 disable-model-invocation: true
-version: 1.0.0
+version: 2.0.0
 ---
 
 # Clean up .scratch

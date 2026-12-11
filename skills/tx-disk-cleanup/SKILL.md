@@ -1,8 +1,8 @@
 ---
-name: disk-cleanup
+name: tx-disk-cleanup
 description: Free disk space on a Linux machine in three tiers (obvious prunes, idle rebuildable dirs, then your rm/trash/keep calls), reporting free space before and after.
 disable-model-invocation: true
-version: 1.0.0
+version: 2.0.0
 ---
 
 # Disk cleanup

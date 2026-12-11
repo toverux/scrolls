@@ -1,9 +1,9 @@
 ---
-name: update-deps
+name: tx-update-deps
 description: Sweep a bun project's outdated dependencies and toolchain in verified batches, reading each release's notes before upgrading and adopting what they introduce.
 argument-hint: '[package…]'
 disable-model-invocation: true
-version: 1.5.0
+version: 2.0.0
 ---
 
 # Update Dependencies

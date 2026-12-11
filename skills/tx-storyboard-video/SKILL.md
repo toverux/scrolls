@@ -1,9 +1,9 @@
 ---
-name: storyboard-video
+name: tx-storyboard-video
 description: Make a video from screen recordings on GNOME Wayland, a before/after comparison or a demo, from scripted takes, HTML cards and ffmpeg.
 argument-hint: '[what the video shows, free text]'
 disable-model-invocation: true
-version: 1.2.1
+version: 2.0.0
 ---
 
 # Storyboard video

@@ -17,7 +17,7 @@
 //   --config <path>   The Vale config to lint with, such as the humanizer skill's `.vale.ini`.
 //
 // Wire it as a PreToolUse hook matched on `Bash`, its command on a single line, such as:
-//   bun "<skills>/open-pr/check-pr-body.ts" --config "<skills>/humanizer/.vale.ini"
+//   bun "<skills>/tx-open-pr/check-pr-body.ts" --config "<skills>/humanizer/.vale.ini"
 
 import path from 'node:path';
 
