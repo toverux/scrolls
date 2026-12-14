@@ -2,7 +2,7 @@
 name: tx-disk-cleanup
 description: Free disk space on a Linux machine in three tiers (obvious prunes, idle rebuildable dirs, then your rm/trash/keep calls), reporting free space before and after.
 disable-model-invocation: true
-version: 2.0.0
+version: 2.1.0
 ---
 
 # Disk cleanup
@@ -13,6 +13,7 @@ A run frees space on `/` in three **tiers**, each gated on the user:
 - **Tier 2, rebuildable**: dependency and build dirs of projects idle for 30 days, git-ignored, or outside git a known dependency or build dir name.
 - **Tier 3, the user's call**: everything else worth a look, including cache _wipes_ that cost a re-download.
 
+On a remote machine, run each step over `ssh <host> 'bash -s' <<'EOF'` with `sudo`, `scp` `root.du` back to rank it locally, and feed `scripts/tier2.sh` on stdin: `ssh <host> 'bash -s -- /tmp/diskscan/root.du <home>' < scripts/tier2.sh`.
 Run root commands the way the user's instructions say, batched into one call per step; where they say nothing, hand the user one `! sudo sh -c '…'` line.
 Give snap tools their full path (`/snap/bin/docker`), since a root `PATH` often lacks `/snap/bin`.
 The trash is never emptied: the run trashes into it.
@@ -30,6 +31,7 @@ Where it is absent, create it with the headings `## Leave alone`, `## Tier 1 spo
    `-x` keeps the walk on `/`, off network and other mounts.
 3. Rank folders from the scan, never re-walking the disk: `awk -F'\t' '{printf "%.1fG\t%s\n",$1/2^20,$2}' root.du | sort -rn`, filtered by depth with `awk -F/ 'NF<=n'`.
    `du` lists folders only: a folder big in total but with no big child holds many small entries, so `ls | wc -l` it and look at a few.
+   `du` counts a hardlinked file once, under the first path it meets: a cache hardlinked into projects (uv, pnpm, bun) ranks small, and wiping it frees only its unshared files, which `find <dir> -type f -links 1 -printf '%s\n'` sums.
 
 **Done when** the top 40 folders are known down to the level where each one's owner and purpose is clear.
 
@@ -37,15 +39,20 @@ Where it is absent, create it with the headings `## Leave alone`, `## Tier 1 spo
 
 Check each known spot, `local.md`'s included, then whatever the scan turned up that nothing uses:
 
-| Spot                     | Check                                                                                                          | Command                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Old JetBrains data       | Keep each installed IDE's `dataDirectoryName` from `~/.local/share/JetBrains/Toolbox/apps/*/product-info.json` | `rm -rf ~/.local/share/JetBrains/<IDE><version>` for the others |
-| Data of uninstalled apps | The app is absent from `flatpak list`, `snap list` and `PATH`                                                  | `rm -rf` its `~/.local/share` folder                            |
-| Disabled snap revisions  | `snap list --all \| grep disabled`                                                                             | `snap remove <name> --revision=<rev>` (root)                    |
-| Journal                  | Above 500 MB                                                                                                   | `journalctl --vacuum-size=500M` (root)                          |
-| apt cache, crash reports | Size of `/var/cache/apt/archives`, `/var/crash`                                                                | `apt-get clean; rm -f /var/crash/*` (root)                      |
-| Dangling Docker images   | `docker images -f dangling=true -q`                                                                            | `docker image prune -f` (root for snap Docker)                  |
-| Flatpak                  | —                                                                                                              | `flatpak uninstall --unused -y`                                 |
+| Spot                       | Check                                                                                                                                         | Command                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Old JetBrains data         | Keep each installed IDE's `dataDirectoryName` from `~/.local/share/JetBrains/Toolbox/apps/*/product-info.json`                                | `rm -rf ~/.local/share/JetBrains/<IDE><version>` for the others          |
+| Data of uninstalled apps   | The app is absent from `flatpak list`, `snap list` and `PATH`                                                                                 | `rm -rf` its `~/.local/share` folder                                     |
+| Disabled snap revisions    | `snap list --all \| grep disabled`                                                                                                            | `snap remove <name> --revision=<rev>` (root)                             |
+| Snapshots of removed snaps | A `snap saved` set whose snap is absent from `snap list`                                                                                      | `snap forget <set>` (root)                                               |
+| Old kernel leftovers       | A `/usr/lib/modules/<k>` whose `linux-image-<k>` is not `ii` in `dpkg -l` (`dpkg -s` also succeeds on `rc`); `rc` rows of `dpkg -l 'linux-*'` | `dpkg --purge` those `rc` packages, then `rm -rf` the module dirs (root) |
+| Superseded mise versions   | `mise prune --dry-run`; `~/.local/share/mise/downloads/<tool>-<version>` installer archives                                                   | `mise prune -y; rm -rf ~/.local/share/mise/downloads/*-[0-9]*`           |
+| Old .NET tool versions     | A `~/.nuget/packages/<tool>/<version>` no `.config/dotnet-tools.json` under the projects names                                                | `rm -rf` that version folder                                             |
+| Old Warp remote servers    | `~/.warp/remote-server/oz-*` beyond the newest                                                                                                | `ls -t oz-* \| tail -n +2 \| xargs rm -f` in that folder                 |
+| Journal                    | Above 500 MB                                                                                                                                  | `journalctl --vacuum-size=500M` (root)                                   |
+| apt cache, crash reports   | Size of `/var/cache/apt/archives`, `/var/crash`                                                                                               | `apt-get clean; rm -f /var/crash/*` (root)                               |
+| Dangling Docker images     | `docker images -f dangling=true -q`                                                                                                           | `docker image prune -f` (root for snap Docker)                           |
+| Flatpak                    | `echo n \| flatpak uninstall --unused` lists them                                                                                             | `flatpak uninstall --unused -y`                                          |
 
 Present a numbered table (item, size, why it is safe) and wait for one "go"; the user may name rows to keep.
 
@@ -67,9 +74,9 @@ Build the list from the scan's biggest folders not covered above, and from these
 - Data of removed packages: `dpkg -l | grep ^rc` and its data folder, such as `/var/lib/docker` left by an apt Docker (snap Docker keeps its data in `/var/snap/docker`); name the volumes it holds.
 - Steam games by `LastPlayed` in `steamapps/appmanifest_<id>.acf`, removed with `steam steam://uninstall/<id>`, which opens a confirmation in Steam.
 - Unity Hub editors no project's `ProjectSettings/ProjectVersion.txt` names.
-- Wipes: `~/.nuget/packages`, `bun pm cache rm`, `~/.npm`, `uv cache clean`, `~/.cargo/registry`.
-- rustup toolchains other than `rustup show active-toolchain` and the default; a version manager such as mise pins the active one through `RUSTUP_TOOLCHAIN`.
-- Docker images no container or compose file uses, Ollama models, benchmark installs.
+- Wipes: `~/.nuget/packages`, `bun pm cache rm`, `~/.npm`, `uv cache clean`, `~/.cargo/registry`, `~/.cache/mise/downloads-cas`, Docker's build cache (`docker builder prune -af`).
+- rustup toolchains other than `rustup show active-toolchain`, the default, and those a project's `rust-toolchain.toml` or `mise.toml` pins; a version manager such as mise pins the active one through `RUSTUP_TOOLCHAIN`.
+- Docker images no container or compose file uses, except `coollabsio/coolify-helper`, which Coolify runs for each deployment, and the previous build of each app, which Coolify keeps for a rollback; Ollama models, benchmark installs.
 
 Present at most 10 items as a numbered list sorted by size descending, each with path, size, what it is, and a recommendation among rm, trash, keep; root-owned items offer rm or keep.
 Before running a trash answer, add the items' size to the trashed total, then `gio trash` them.
