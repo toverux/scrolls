@@ -1,60 +1,46 @@
 <!--
-Version: 3.4.0
+Version: 4.0.0
 User-global CLAUDE.md template. It contains stuff I can't put anywhere else and still want to share.
 Copy only what is needed.
+Its pointers name the files of `global-claude-docs/`, copied to `~/.claude/docs/`; they share this version.
 -->
 
 # Global instructions
 
 ## Who am I
 
-I am Morgan (@toverux), a developer with a passion for open source and modding.
-Here are some projects of mine, so when you encounter one of those referenced from another, you know you can act on it and they are /ca-compound candidates for improvements.
-Each is checked out at `~/Documents/Dev/<repo>`: edit the files there, never through a pull request, and commit those edits when you commit the repo you work in.
+I am Morgan (@toverux), an open source and modding developer.
+These repos of mine are checked out at `~/Documents/Dev/<repo>` and are /ca-compound candidates: when another project references one, edit it there (never through a pull request) and commit those edits with the repo you work in.
 
-- toverux/cantrips: my agentic development loop, you can propose updates to `IDEAS.md` when issues are encountered with its skills. Include the session transcript ID in the report.
-- toverux/scrolls: my templates for global or project-scoped agent files, code styles, reusable hooks. Might want to update when a local fork is updated.
-- toverux/blanc-hopital-config: my configs for TypeScript and oxc linter/formatter. They can be updated from outside when performing dependencies upgrade.
-- toverux/HallOfFame: my main Cities Skylines 2 mod, can be used as a reference for good practices when working on another mod's setup.
-- CitiesSkylinesModding/agents-plugins: you can propose updates to `docs/ROADMAP.md` from a mod repo when you have issues/gaps with the skills and MCP servers it provides (gameface, unity-devtools, cs2-modding).
+- toverux/cantrips: my agent loop; a roadmap report on its skills includes the session transcript ID.
+- toverux/scrolls: my templates for agent files, code styles and hooks; update it when a local fork changes.
+- toverux/blanc-hopital-config: my TypeScript and oxc lint/format configs; a dependency upgrade elsewhere can update it.
 
-Also, when an issue is found in an upstream project, signal it loudly and ask me once if I want to report the issue upstream; an unanswered ask is dropped.
-A handoff for another repo, or for a report to write later, goes in `~/Documents/Handoffs/`.
+Signal an upstream project's issue loudly and ask me once whether to report it.
+Handoffs, for another repo or a report to write later: `~/Documents/Handoffs/`.
+My cross-project to-do list, a /ca-compound candidate: `~/Documents/Notes/TODO.md`.
 
-## Project-local instructions
+## Read before
 
-- A repo's durable facts and preferences that its own files cannot carry go in its `CLAUDE.local.md`, kept out of git, never in auto memory.
-- Write to it only when I say so; you can still edit or remove a stale line on your own.
-- `CLAUDE.local.md` _is_ a /ca-compound candidate.
-- Store only long-term facts, never narration.
-- Use /ca-writing-for-agents when editing it.
+- Storing a fact or preference for later sessions, or writing a repo's `AGENTS.md`, `CLAUDE.local.md` or any doc an agent loads: `~/.claude/docs/agent-files.md`.
+- Dispatching a subagent: `~/.claude/docs/subagents.md`.
+- Writing prose a human reads (a PR, an issue or comment other than a roadmap item, i18n strings, a README): `~/.claude/docs/writing-for-humans.md`.
+- Writing a Bun CLI or a mise task: `~/.claude/docs/bun-and-mise.md`.
 
-## Recommendations
+## Working
 
-- Recommend the option with the best outcome; state cost and scope as facts beside it.
+- Recommend the option with the best outcome, its cost and scope stated as facts beside it.
+- Settle a finding or follow-up on the spot instead of deferring it: decide it from the spec, then comment it on the ticket that owns it, or say it is dropped.
+- Call `PushNotification` whenever a _long_ run stops to wait on me (a question, a choice, an approval, a blocked step), leading with what I must decide.
+- During an action longer than 5 minutes, post a one-line progress update about every 5 minutes.
+- Pin the CPU clock for definitive measurements (numbers a PR or report quotes), and unpin it after: turbo and heat skew them.
 
-## Notifications
+## Shell and git
 
-- Call `PushNotification` each time you end a turn waiting on me: a question, a choice, an approval, a blocked step. Lead the message with what I must decide.
-- Assign a human-in-the-loop task only in long-lived work that goes on while it waits; a question that ends your turn goes in the reply and its `PushNotification` alone.
-
-## Subagents
-
-- Never pass run_in_background: false, including where the agent's result is the next thing needed. Block on the notification rather than on the call.
-- Retry a subagent lost to a transient API error (529, overload) until it returns: wait 5 minutes more before each retry, 30 at most.
-
-## Writing for humans
-
-- Draft prose meant for human readers by the rules in `~/.claude/skills/humanizer/voice.md`, then run the `humanizer` skill on it before it leaves the session: a PR title and body, an issue or a comment, i18n strings, and other permanent high value docs (ex. a README, but not a ROADMAP).
-- Write it direct: state facts, never sell.
-- Files an agent loads follow /ca-writing-for-agents instead.
-
-## Linux/Unix environment
-
-- Commands run under zsh: quote globs and any word opening with `=` in arguments, and hold path lists in arrays.
-- Bun CLIs end by setting `process.exitCode`, never `process.exit()` after a stdout write: a piped output is cut at 64 KiB with exit 0.
-- mise appends a task's arguments to the last command of its `run` list only, and runs its `depends_post` tasks after a failed `run` too (the exit code stays the run's): give a task that takes arguments a single command, and write a post task's output to read right after a failure.
-- Stop a process by its PID (from the port it binds, or `pgrep -x`): a `pkill -f` pattern also matches the tool call's own shell, whose command line contains it, and kills the call.
+- Stop a process by its PID (from its port or `pgrep -x`): a `pkill -f` pattern or a `ps | grep` check also matches the tool call's own shell, over ssh too, and `pkill` kills the call.
+- A stopped or timed-out `ssh host '<cmd>'` leaves `<cmd>` running: kill it by its remote PID.
+- Stage the tree before a `/ca-simplify` or `/ca-review` pass, so `git diff` shows only the pass's edits.
+- Let commit message lines run their natural length, never hard-wrapped.
 
 ## Windows environment
 
@@ -65,7 +51,3 @@ A handoff for another repo, or for a report to write later, goes in `~/Documents
 - In PowerShell, `gh api --jq` fails when the expression carries backslash-escaped quotes (`select(.type==\"blob\")`) — jq receives the literal backslashes and errors on `unexpected token "\"`. Write the expression quote-free (`.tree[].path`) or run the command through the Bash tool.
 - `pwsh -Command "…"` needs `&` before a quoted program path, since a quoted first token parses as an expression, and a trailing `; exit $LASTEXITCODE` to preserve the exit code — the wrapper reports every non-zero exit as 1, silently breaking any protocol keyed on a specific code.
 - `bash` on the Windows PATH is the WSL stub, not Git Bash: Git for Windows puts only its `cmd` directory there, with `bash.exe` in the sibling `bin`. Name it by full path; WSL bash sees a Linux filesystem and cannot reach Windows paths at all.
-
-## Git commits
-
-- Do not hard-wrap commit message lines to a fixed width; let lines run their natural length.
