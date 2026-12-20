@@ -5,7 +5,7 @@ A take of a terminal app, Claude Code in a checkout among them, driven through a
 ## The window
 
 - Record the window, not the screen: `REC_PORTAL_RESTORE=no rec.sh start` opens the share dialog once, where the user picks the window; later starts reuse it. A screen share records whatever the user reads in front of the window and loses the take. The window stays open and unresized for every take of the video: a resize changes the crop, a close ends the share.
-- The pane is a tmux session the window attaches to: `tmux new-session -d -s <name> -x <cols> -y <rows> -c <dir>`, `tmux set -t <name> status off`, then the app attaches (Warp: a launch configuration whose pane runs `tmux attach -t <name>`). Size the window in cells for the output: 100 columns read at 1280 wide, 160 do not.
+- The pane is a tmux session the window attaches to: `tmux new-session -d -s <name> -x <cols> -y <rows> -c <dir>`, `tmux set -t <name> status off`, then the app attaches (Warp: a launch configuration in `~/.local/share/warp-terminal/launch_configurations/` whose pane runs `tmux attach -t <name>`, opened with `warp-terminal warp://launch/<name>`, since `xdg-open` can hand the `warp://` scheme to another app, such as a Flatpak file-transfer tool). Size the window in cells for the output: 100 columns read at 1280 wide, 160 do not.
 - The user sets the window up by hand (size, font) and says when it is set; `tmux list-clients -t <name>` prints the cells.
 
 ## Typing
