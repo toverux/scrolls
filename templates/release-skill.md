@@ -3,7 +3,7 @@ name: '{{prefix}}-release'
 description: Merge the open release PR, wait for the release, then write its GitHub notes and publish them on your go.
 argument-hint: '[release tag ...]'
 disable-model-invocation: true
-version: 1.0.0
+version: 1.0.1
 ---
 
 <!--
@@ -54,7 +54,7 @@ For each release, read the full message of every commit in `{{folder}}` from the
 
 **Notes:** write for {{who uses the project}}, who want to know {{what they look for when they upgrade}}.
 
-- Flat bullets, one line per change, the change that matters most first.
+- Flat bullets, one sentence per change, the change that matters most first.
   A notable change opens on a bold lead of a few words; a small fix is a plain bullet.
 - A release with one fix is a sentence or two.
 - Breaking changes come before everything else, each with what users must do.
@@ -71,6 +71,6 @@ Otherwise fill it with the release's body if that is still release-please's own,
 
 ## Show, then edit
 
-Print the title and full body of every covered release, each in a code fence.
+Print one code fence per covered release, holding its title and full body.
 Edit nothing on GitHub until the user says go; after a correction, show the result and wait again.
 On the go, edit the title and body of every covered release.
