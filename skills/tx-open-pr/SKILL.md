@@ -3,21 +3,12 @@ name: tx-open-pr
 description: Open a pull request from the current branch, its body drafted from the commits and the repo's records in one of the template shapes, humanized, revised with the user, then pushed and opened.
 argument-hint: '[shape or facts, free text] [--disclose-gate]'
 disable-model-invocation: true
-version: 2.0.0
-# Lints the PR's title and body file before `gh pr create`, `gh pr edit` or the REST fallback runs, and refuses the command on an error-level hit; see check-pr-body.ts, which allows any other `gh` command silently.
-# The paths go through `$HOME`: `${CLAUDE_SKILL_DIR}` is empty in a hook command, and `${CLAUDE_PROJECT_DIR}` is the repo the PR comes from.
-hooks:
-  PreToolUse:
-    - matcher: Bash
-      hooks:
-        - type: command
-          if: 'Bash(gh *)'
-          command: 'bun "$HOME/.claude/skills/tx-open-pr/check-pr-body.ts" --config "$HOME/.claude/skills/humanizer/.vale.ini"'
+version: 3.0.0
 ---
 
 # Open a PR
 
-A run turns the current branch into a pull request a maintainer can skim: a draft built from the commits and the repo's own records, in Simplified Technical English, a humanizer pass, a critique by a fresh agent and a second pass, the user's edits with a lint after each, then the push and `gh pr create`, which a hook refuses while the text carries an error-level lint hit.
+A run turns the current branch into a pull request a maintainer can skim: a draft built from the commits and the repo's own records, in Simplified Technical English, a humanizer pass, a critique by a fresh agent and a second pass, the user's edits, then the push and `gh pr create`.
 
 The arguments, when given, name the shape or carry facts: which commits the PR covers, the base, what the body must say or leave out. `--disclose-gate` ends the body with every finding of the branch's `/ca-review` run, in the section of [`gate-findings.md`](templates/gate-findings.md).
 
@@ -34,7 +25,7 @@ This skill is under construction: step 9 refines it after every PR it opens, fro
 - The repo's conventions for a PR: its sections and checklist from a contributing file (`CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, a PR section of the README); its title form from that file or from the last ten merged PR titles (`gh pr list --repo <target> --state merged --limit 10 --json title`), where a shared pattern counts and a mix of forms does not. Where neither yields one, the templates here set the convention.
 - No PR body is read, the user's or anyone's: a past body is as likely an agent's text as a person's, and it would become the voice.
 - The repo's AI-use policy: an `AI_POLICY.md`, an AI section of the contributing file, a disclosure box in the PR template. Put it to the user before drafting, with what it asks: what to disclose, or whether to open the PR at all.
-- The project agent file's rules on PRs: the voice, which wins over the humanizer voice file where the two differ, what stays out, what to update once the PR is open.
+- The project agent file's rules on PRs: the voice, what stays out, what to update once the PR is open.
 
 **Done when** no open PR stands in the way, the diff matches its commits, the commits, their records, the base, the push remote, the target repo, and the repo's PR convention or its absence are in context, and the AI-use policy, where the repo has one, has been put to the user.
 
@@ -56,7 +47,7 @@ The user's argument names it when they have a preference. Otherwise propose one 
 
 ## 3. Draft
 
-Write in ASD-STE100 Simplified Technical English, in the project's ubiquitous language, and give the maintainer a little context before each change. Read the humanizer voice file, `~/.claude/skills/humanizer/voice.md`, first for the rest: first person for what the user chose, and Claude's own patterns to remove. A project voice rule from step 1 wins over both, and the rules below are about content.
+Write in ASD-STE100 Simplified Technical English, in the project's ubiquitous language, and give the maintainer a little context before each change. A project voice rule from step 1 wins over STE, and the rules below are about content.
 
 Write `<dir>/<repo>-pr-<branch>.md`, `<dir>` being the project's scratch folder where the project agent file names one (gitignored, so a reboot can't take the draft), `/tmp` otherwise: line 1 the title, line 2 blank, the body after, in the template's skeleton. A repo convention from step 1 overrides the skeleton where the two differ: its title form, its required sections, its checklist.
 
@@ -66,7 +57,6 @@ Rules for the body, whatever the shape:
   - Bad: `perf(server): negotiate permessage-deflate on the websocket`
   - Good: `perf(server): cut websocket frame size by 70%+ with gzipping`
   - A number in the title holds across the whole table, not its best cell: `up to 90%` taken from one row of seven overstates the change.
-  - A file name with a listed extension (`.md`, `.py`, `.json`) in the title is an error-level lint hit the hook refuses: name the file by its human title or without the extension, or demote `AiTells.FilePath` in the local Vale config.
 - The body opens on the problem as the user meets it, in plain words, then the change. The list of touched functions belongs to the diff:
   - Bad: "Removed implicit workspace carry-over from every "new thread" entry point (cmd+n / cmd+shift+o, sidebar v1/v2 buttons, command palette). New threads inherit only the project from context; branch, worktree, and env mode always come from the configured defaults. Deleted buildContextualThreadOptions, startNewThreadInProjectFromContext, and the v1 sidebar's seed-context machinery."
   - Good: "My "new worktree" default was ignored when starting new threads on existing worktrees. Not intuitive. Now your preferences always apply."
@@ -85,7 +75,7 @@ Rules for the body, whatever the shape:
 
 ## 4. Humanize, first pass
 
-Run `humanizer` on the file in file mode, one pass over the whole text, keeping the Simplified Technical English of step 3.
+Run `humanizer` on the file, editing it in place in one pass over the whole text, keeping the Simplified Technical English of step 3.
 
 **Done when** the pass ran.
 
@@ -105,7 +95,7 @@ Then send the same agent the re-read message of the brief, with the open finding
 
 ## 6. Humanize and shorten
 
-Run `humanizer` on the file in file mode, one pass over the whole text, keeping the Simplified Technical English of step 3, so the critique's rewrites read like the rest.
+Run `humanizer` on the file, editing it in place in one pass over the whole text, keeping the Simplified Technical English of step 3, so the critique's rewrites read like the rest.
 
 Then shorten the whole text: cut each sentence the reader can skip without losing a decision or a number, say each thing once, and merge what a list splits for no reason. The repo's required sections and the evals it asks for stay whole.
 
@@ -117,14 +107,7 @@ Give the user the path, the shape chosen and why, the critique findings left ope
 
 After each of their turns, before acting on it, re-read the file from disk and flag what their edits introduced: a claim the sources contradict, a name or acronym the maintainer may not know, an abbreviation from another language or a typo, a claim the rest of the text leans on and that is now gone. Then apply what they asked, and quote the changed passage in the reply.
 
-Then lint the file, title line included, and list the hits left in the reply, each as its line, its rule and its message, so the user chooses what to keep: a suggestion they keep stays, an error-level hit (a dash, a file path, an agent footer) stops step 8's command until it is gone.
-
-```sh
-[ -d ~/.claude/skills/humanizer/styles/AiTells ] || vale --config ~/.claude/skills/humanizer/.vale.ini sync
-vale --config ~/.claude/skills/humanizer/.vale.ini --ext=.md < <file>
-```
-
-**Done when** the user has said to open the PR, the file was re-read since their last edit, and its last lint is in the reply.
+**Done when** the user has said to open the PR and the file was re-read since their last edit.
 
 ## 8. Open
 
@@ -133,8 +116,8 @@ vale --config ~/.claude/skills/humanizer/.vale.ini --ext=.md < <file>
 - Where the PR holds one commit, or the repo squash-merges, the commit title matches the PR's final title, user edits included: reword the unpushed commit before the push.
 - `git push -u <remote> <branch>`; a local branch pushed under another name goes as `git push <remote> HEAD:refs/heads/<name>`, without `-u`, which would point the local branch's upstream at the fork.
 - An issue drafted beside the PR is filed first, `gh issue create --repo <target> --title "<line 1>" --body-file <issue body file>`, and its number replaces the placeholder in the PR body before the PR's body file is written.
-- Write the body to its own file, `<dir>/<repo>-pr-<branch>-body.md`, from line 3 of the draft on (`tail -n +3 <file> > <body file>`), and write the title out in the command as it stands on line 1, in double quotes with a backslash before each backtick, `$` or `"` in it, so the shell runs nothing from it. The hook this skill registers lints both before the command runs and refuses it on an error-level hit; a `$(…)` title or a `<(…)` body gives it nothing to read.
-- `gh pr create --repo <target> --base <base> --head <owner>:<branch> --title "<line 1>" --body-file <body file>`, ready for review rather than a draft, so the review bots run; the open PR of step 1 takes `gh pr edit <number> --repo <target> --title "<line 1>" --body-file <body file>` instead, which the hook lints the same way. Where it fails on a spent GraphQL rate limit, open it through REST: `gh api repos/<owner>/<repo>/pulls -f title="<line 1>" -f head=<owner>:<branch> -f base=<base> -F body=@<body file>`.
+- Write the body to its own file, `<dir>/<repo>-pr-<branch>-body.md`, from line 3 of the draft on (`tail -n +3 <file> > <body file>`), and write the title out in the command as it stands on line 1, in double quotes with a backslash before each backtick, `$` or `"` in it, so the shell runs nothing from it.
+- `gh pr create --repo <target> --base <base> --head <owner>:<branch> --title "<line 1>" --body-file <body file>`, ready for review rather than a draft, so the review bots run; the open PR of step 1 takes `gh pr edit <number> --repo <target> --title "<line 1>" --body-file <body file>` instead. Where it fails on a spent GraphQL rate limit, open it through REST: `gh api repos/<owner>/<repo>/pulls -f title="<line 1>" -f head=<owner>:<branch> -f base=<base> -F body=@<body file>`.
 - The body carries the whole case; a comment goes on the PR only when the user asks for one.
 - The bookkeeping the project agent file asks for after a PR: a roadmap item closed, a handoff written.
 

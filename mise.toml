@@ -53,7 +53,7 @@ run = "bun --bun oxlint --deny-warnings"
 [tasks."test"]
 description = "Runs the test suite with bun test (read-only)."
 raw = true
-run = "bun test"
+run = "bun test --pass-with-no-tests"
 
 # CHECK TASKS (AGENTS)
 # ====================
