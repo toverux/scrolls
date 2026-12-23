@@ -3,7 +3,7 @@ name: '{{prefix}}-release'
 description: Merge the open release PR, wait for the release, then write its GitHub notes and publish them on your go.
 argument-hint: '[release tag ...]'
 disable-model-invocation: true
-version: 1.0.1
+version: 1.1.0
 ---
 
 <!--
@@ -23,7 +23,7 @@ Given tags, run `git fetch --tags`, cover exactly those releases, and skip to "W
    - Stop if that run failed or the main branch has unpushed commits.
    - Wait for `{{check names}}` to appear on its head commit, 10 minutes at most, and for all its checks to pass.
      Stop if one never appears or any fails.
-   - Squash-merge it without asking.
+   - Squash-merge it with `--delete-branch`, without asking.
 3. Whoever merged the release PR, wait for every job of its merge commit's release workflow run.
    If one fails, find out why and finish the release with the user before the notes.
 4. `git fetch --tags`, then `git pull --rebase`.
@@ -54,9 +54,12 @@ For each release, read the full message of every commit in `{{folder}}` from the
 
 **Notes:** write for {{who uses the project}}, who want to know {{what they look for when they upgrade}}.
 
-- Flat bullets, one sentence per change, the change that matters most first.
-  A notable change opens on a bold lead of a few words; a small fix is a plain bullet.
-- A release with one fix is a sentence or two.
+- "User experience" section: each change in how {{a feature, command or skill}} behaves or what it shows, the one that matters most first.
+  Each bullet opens on a bold sentence naming the {{feature, command or skill}} and what it now does, then says in two or three sentences what happened before and what the user sees or does now.
+- "Fixes" section: every other change, one plain sentence each.
+- Leave out a section with nothing in it.
+  A release with one fix is a sentence or two, with no section.
+- Write every skill name with its slash, in the title too: `/{{skill}}`.
 - Breaking changes come before everything else, each with what users must do.
   One that needs a migration gets a "Breaking changes" section, with the room it takes, instead of a bullet.
 - Say what users notice or must do, and skip the details behind it.
