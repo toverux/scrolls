@@ -50,13 +50,13 @@ It reads and greps the repo, and writes nothing to it.
 
    Then inventory the toolchain, reading every file that pins a tool:
 
-   | Surface           | Read from                                                                             |
-   | ----------------- | ------------------------------------------------------------------------------------- |
-   | mise tools        | `mise outdated --bump --json`, keeping entries whose `source.path` is inside the repo |
-   | mise itself       | `min_version` in `mise.toml` against `mise --version` and `jdx/mise`'s latest release |
-   | CI actions        | `uses:` pins against each action's latest release                                     |
-   | Images            | `FROM` lines, versions their `RUN` lines install, compose `image:` keys               |
-   | Declared versions | `packageManager`, `engines`, `.nvmrc`, `.tool-versions`                               |
+   | Surface | Read from |
+   | --- | --- |
+   | mise tools | `mise outdated --bump --json`, keeping entries whose `source.path` is inside the repo |
+   | mise itself | `min_version` in `mise.toml` against `mise --version` and `jdx/mise`'s latest release |
+   | CI actions | `uses:` pins against each action's latest release |
+   | Images | `FROM` lines, versions their `RUN` lines install, compose `image:` keys |
+   | Declared versions | `packageManager`, `engines`, `.nvmrc`, `.tool-versions` |
 
    A tool pinned on several surfaces is one triage unit, and its pins diverging is reported like a divergence between members.
    `engines` is a floor: it moves only when an adoption needs a newer one.

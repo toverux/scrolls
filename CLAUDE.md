@@ -15,6 +15,7 @@ That copy-not-import model drives every other rule below — an artifact must st
 - [mise-en-place](https://mise.jdx.dev): manages dev tools (bun, node), env vars, and tasks.
 - oxlint + ofxmt: lint and format; both extend `@toverux/blanc-hopital`, which also supplies the tsconfig bases.
 - lefthook: pre-commit hooks running tsc/oxlint/oxfmt on staged files.
+- `scripts/format.ts` wraps oxfmt and keeps Markdown tables **compact**, one space around each cell; oxfmt alone pads them, so format through `mise fix` and write a new table compact.
 
 ## Repository structure
 
@@ -22,6 +23,7 @@ That copy-not-import model drives every other rule below — an artifact must st
 - `skills/`: agent skills, one `<name>/SKILL.md` per skill plus its reference files, copied to `~/.claude/skills/`. Name a skill `tx-<name>`, folder and frontmatter alike.
 - `templates/`: starter files copied and filled in per project (`agents-md.md`, `.editorconfig`, etc.).
 - `hooks/`: agent hooks, one folder per hook with its scripts and an example `settings.json`.
+- `scripts/`: this repo's own tooling, also fit to copy: the formatter wrapper and its table compactor.
 
 ## Commands
 

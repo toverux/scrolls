@@ -39,22 +39,22 @@ Where it is absent, create it with the headings `## Leave alone`, `## Tier 1 spo
 
 Check each known spot, `local.md`'s included, then whatever the scan turned up that nothing uses:
 
-| Spot                       | Check                                                                                                                                         | Command                                                                  |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Old JetBrains data         | Keep each installed IDE's `dataDirectoryName` from `~/.local/share/JetBrains/Toolbox/apps/*/product-info.json`                                | `rm -rf ~/.local/share/JetBrains/<IDE><version>` for the others          |
-| Old JetBrains settings     | Same check, on `~/.config/JetBrains/<IDE><version>`; say which belong to IDEs no longer installed                                             | `rm -rf` the others                                                      |
-| Old native Claude Code     | `readlink -f "$(command -v claude)"` is outside `~/.local/share/claude/versions`, and no process runs from there                              | `rm -f ~/.local/share/claude/versions/*`                                 |
-| Data of uninstalled apps   | The app is absent from `flatpak list`, `snap list` and `PATH`                                                                                 | `rm -rf` its `~/.local/share` folder                                     |
-| Disabled snap revisions    | `snap list --all \| grep disabled`                                                                                                            | `snap remove <name> --revision=<rev>` (root)                             |
-| Snapshots of removed snaps | A `snap saved` set whose snap is absent from `snap list`                                                                                      | `snap forget <set>` (root)                                               |
-| Old kernel leftovers       | A `/usr/lib/modules/<k>` whose `linux-image-<k>` is not `ii` in `dpkg -l` (`dpkg -s` also succeeds on `rc`); `rc` rows of `dpkg -l 'linux-*'` | `dpkg --purge` those `rc` packages, then `rm -rf` the module dirs (root) |
-| Superseded mise versions   | `mise prune --dry-run`; `~/.local/share/mise/downloads/<tool>-<version>` installer archives                                                   | `mise prune -y; rm -rf ~/.local/share/mise/downloads/*-[0-9]*`           |
-| Old .NET tool versions     | A `~/.nuget/packages/<tool>/<version>` no `.config/dotnet-tools.json` under the projects names                                                | `rm -rf` that version folder                                             |
-| Old Warp remote servers    | `~/.warp/remote-server/oz-*` beyond the newest                                                                                                | `ls -t oz-* \| tail -n +2 \| xargs rm -f` in that folder                 |
-| Journal                    | Above 500 MB                                                                                                                                  | `journalctl --vacuum-size=500M` (root)                                   |
-| apt cache, crash reports   | Size of `/var/cache/apt/archives`, `/var/crash`                                                                                               | `apt-get clean; rm -f /var/crash/*` (root)                               |
-| Dangling Docker images     | `docker images -f dangling=true -q`                                                                                                           | `docker image prune -f` (root for snap Docker)                           |
-| Flatpak                    | `echo n \| flatpak uninstall --unused` lists them                                                                                             | `flatpak uninstall --unused -y`                                          |
+| Spot | Check | Command |
+| --- | --- | --- |
+| Old JetBrains data | Keep each installed IDE's `dataDirectoryName` from `~/.local/share/JetBrains/Toolbox/apps/*/product-info.json` | `rm -rf ~/.local/share/JetBrains/<IDE><version>` for the others |
+| Old JetBrains settings | Same check, on `~/.config/JetBrains/<IDE><version>`; say which belong to IDEs no longer installed | `rm -rf` the others |
+| Old native Claude Code | `readlink -f "$(command -v claude)"` is outside `~/.local/share/claude/versions`, and no process runs from there | `rm -f ~/.local/share/claude/versions/*` |
+| Data of uninstalled apps | The app is absent from `flatpak list`, `snap list` and `PATH` | `rm -rf` its `~/.local/share` folder |
+| Disabled snap revisions | `snap list --all \| grep disabled` | `snap remove <name> --revision=<rev>` (root) |
+| Snapshots of removed snaps | A `snap saved` set whose snap is absent from `snap list` | `snap forget <set>` (root) |
+| Old kernel leftovers | A `/usr/lib/modules/<k>` whose `linux-image-<k>` is not `ii` in `dpkg -l` (`dpkg -s` also succeeds on `rc`); `rc` rows of `dpkg -l 'linux-*'` | `dpkg --purge` those `rc` packages, then `rm -rf` the module dirs (root) |
+| Superseded mise versions | `mise prune --dry-run`; `~/.local/share/mise/downloads/<tool>-<version>` installer archives | `mise prune -y; rm -rf ~/.local/share/mise/downloads/*-[0-9]*` |
+| Old .NET tool versions | A `~/.nuget/packages/<tool>/<version>` no `.config/dotnet-tools.json` under the projects names | `rm -rf` that version folder |
+| Old Warp remote servers | `~/.warp/remote-server/oz-*` beyond the newest | `ls -t oz-* \| tail -n +2 \| xargs rm -f` in that folder |
+| Journal | Above 500 MB | `journalctl --vacuum-size=500M` (root) |
+| apt cache, crash reports | Size of `/var/cache/apt/archives`, `/var/crash` | `apt-get clean; rm -f /var/crash/*` (root) |
+| Dangling Docker images | `docker images -f dangling=true -q` | `docker image prune -f` (root for snap Docker) |
+| Flatpak | `echo n \| flatpak uninstall --unused` lists them | `flatpak uninstall --unused -y` |
 
 Present a numbered table (item, size, why it is safe) and wait for one "go"; the user may name rows to keep.
 

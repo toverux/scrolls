@@ -41,9 +41,9 @@ raw = true
 run = "bun --bun tsc --noEmit"
 
 [tasks."check:oxfmt"]
-description = "Verifies formatting with oxfmt (read-only)."
+description = "Verifies formatting with oxfmt, Markdown tables compact (read-only)."
 raw = true
-run = "bun --bun oxfmt --check"
+run = "bun scripts/format.ts --check"
 
 [tasks."check:oxlint"]
 description = "Lints with oxlint, warnings denied (read-only)."
@@ -87,6 +87,6 @@ raw = true
 run = "bun --bun oxlint --fix"
 
 [tasks."fix:oxfmt"]
-description = "Formats code in place with oxfmt."
+description = "Formats in place with oxfmt, then makes Markdown tables compact."
 raw = true
-run = "bun --bun oxfmt"
+run = "bun scripts/format.ts"
