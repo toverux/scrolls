@@ -26,7 +26,8 @@ awk -F'\t' -v h="$home/" -v ex="$excludes" '
         Library) [[ -d $parent/Assets && -d $parent/ProjectSettings ]] || continue ;;
       esac
       if root=$(git -C "$parent" rev-parse --show-toplevel 2>/dev/null); then
-        git -C "$parent" check-ignore -q "$dir" || continue
+        # Probe a path inside: uv and virtualenv ignore a venv through its own .gitignore, which leaves the dir itself unmatched.
+        git -C "$parent" check-ignore -q "$dir/x" || continue
         last=$(git -C "$root" log -1 --format=%ct 2>/dev/null || echo 0)
         newest=$(git -C "$root" ls-files -co --exclude-standard -z | (cd "$root" && xargs -0 -r stat -c %Y 2>/dev/null) | sort -n | tail -1)
       else

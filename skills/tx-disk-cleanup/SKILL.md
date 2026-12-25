@@ -2,7 +2,7 @@
 name: tx-disk-cleanup
 description: Free disk space on a Linux machine in three tiers (obvious prunes, idle rebuildable dirs, then your rm/trash/keep calls), reporting free space before and after.
 disable-model-invocation: true
-version: 2.1.0
+version: 2.2.0
 ---
 
 # Disk cleanup
@@ -42,6 +42,8 @@ Check each known spot, `local.md`'s included, then whatever the scan turned up t
 | Spot                       | Check                                                                                                                                         | Command                                                                  |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | Old JetBrains data         | Keep each installed IDE's `dataDirectoryName` from `~/.local/share/JetBrains/Toolbox/apps/*/product-info.json`                                | `rm -rf ~/.local/share/JetBrains/<IDE><version>` for the others          |
+| Old JetBrains settings     | Same check, on `~/.config/JetBrains/<IDE><version>`; say which belong to IDEs no longer installed                                             | `rm -rf` the others                                                      |
+| Old native Claude Code     | `readlink -f "$(command -v claude)"` is outside `~/.local/share/claude/versions`, and no process runs from there                              | `rm -f ~/.local/share/claude/versions/*`                                 |
 | Data of uninstalled apps   | The app is absent from `flatpak list`, `snap list` and `PATH`                                                                                 | `rm -rf` its `~/.local/share` folder                                     |
 | Disabled snap revisions    | `snap list --all \| grep disabled`                                                                                                            | `snap remove <name> --revision=<rev>` (root)                             |
 | Snapshots of removed snaps | A `snap saved` set whose snap is absent from `snap list`                                                                                      | `snap forget <set>` (root)                                               |
