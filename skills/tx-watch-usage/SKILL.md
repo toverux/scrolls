@@ -3,7 +3,7 @@ name: tx-watch-usage
 description: Keep working until a weekly Claude usage bucket reaches a target, then wrap up and stop.
 argument-hint: '<bucket and target, free text, e.g. "consume weekly up to 90%">'
 disable-model-invocation: true
-version: 2.0.0
+version: 2.1.0
 ---
 
 # Watch usage
@@ -29,7 +29,7 @@ Rerun the same command with `run_in_background` (without the `rm`), and again ea
 Its lines are reports, never a reason to change pace:
 
 - `STEP`: a 10-point step crossed; carry on.
-- `BLIND`: polls are failing; send a PushNotification with the line and carry on. The next run wakes you on `RESTORED`.
+- `BLIND`: polls are failing; report the line and carry on. The next run wakes you on `RESTORED`.
 
 ## Target reached
 
@@ -39,4 +39,4 @@ The target is the stop line, reached only when `TARGET` prints. Then, in order:
 2. Wait for running background subagents to finish.
 3. Save state as this session's work defines it; with nothing defined, write a handoff note.
 4. Stop everything that could wake you: monitors, background shells, scheduled wakeups, `/loop`.
-5. Send a PushNotification with the `TARGET` line, then end on a final message.
+5. End on a final message that opens with the `TARGET` line.

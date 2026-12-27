@@ -1,5 +1,5 @@
 <!--
-Version: 5.0.0
+Version: 5.1.0
 User-global CLAUDE.md template. It contains stuff I can't put anywhere else and still want to share.
 Copy only what is needed.
 Its pointers name the files of `global-claude-docs/`, copied to `~/.claude/docs/`; they share this version.
