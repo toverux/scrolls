@@ -37,7 +37,7 @@ My cross-project to-do list, a /ca-compound candidate: `~/Documents/Notes/TODO.m
 
 ## Shell and git
 
-- Stop a process by its PID (from its port or `pgrep -x`): a `pkill -f` pattern or a `ps | grep` check also matches the tool call's own shell, over ssh too, and `pkill` kills the call.
+- Stop a process by its PID (from its port or `pgrep -x`): inside `ssh` or `bash -c`, `pkill -f` and `pgrep -f` match the shell running them, and `ps | grep` matches its own `grep`.
 - A stopped or timed-out `ssh host '<cmd>'` leaves `<cmd>` running: kill it by its remote PID.
 - Stage the tree before a `/ca-simplify` or `/ca-review` pass, so `git diff` shows only the pass's edits.
 - Let commit message lines run their natural length, never hard-wrapped.
